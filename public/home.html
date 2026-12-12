@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Soul of Thar</title>
+<meta name="claude:search" content="Interactive 3D landing page for The Soul of Thar, a desert resort at Sam Sand Dunes, Jaisalmer. A WebGL sunset over wind-blown dunes that changes as you scroll, followed by suites, dining and an enquiry form. Resembles a luxury resort microsite.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1C2740;--honey:#E4B572;--copper:#B87333;--parch:#F5ECD9;--walnut:#5A3E2B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--blue);color:var(--parch);font:300 17px/1.6 Jost,system-ui,sans-serif}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px 5vw}
+nav b{font:600 24px 'Cormorant Garamond',Georgia,serif;color:var(--honey)}
+nav div{display:flex;gap:26px}nav a{color:var(--parch);text-decoration:none;font-size:15px}nav a:hover{color:var(--honey)}
+.cap{position:fixed;left:5vw;bottom:14vh;z-index:3;max-width:620px;opacity:0;pointer-events:none;transition:none}
+.cap h1{font-size:clamp(52px,9vw,116px)}.cap h2{font-size:clamp(38px,6vw,76px)}
+.cap p{font-size:19px;color:#e9dcc2;margin:14px 0 22px}
+.btn{display:inline-block;background:var(--honey);color:var(--blue);padding:13px 28px;border-radius:4px;font-weight:500;text-decoration:none;border:0;font:500 16px Jost,sans-serif;cursor:pointer;pointer-events:auto}
+.btn:hover{background:var(--parch)}
+#spacer{height:320vh}
+main{position:relative;z-index:4;background:var(--parch);color:var(--blue)}
+section{padding:96px 5vw;max-width:1180px;margin:0 auto}
+section h2{font-size:clamp(36px,5vw,60px);margin-bottom:12px}
+section>p{max-width:560px;color:var(--walnut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:40px;perspective:900px}
+.card{background:#fff;border-radius:10px;overflow:hidden;transition:transform .15s ease-out,box-shadow .3s;will-change:transform;box-shadow:0 12px 30px rgba(90,62,43,.15)}
+.card i{display:block;height:200px;background:linear-gradient(180deg,var(--blue) 0 38%,var(--honey) 38% 55%,var(--copper) 55% 78%,var(--walnut) 78%)}
+.card:nth-child(2) i{background:linear-gradient(180deg,#0d1424 0 40%,var(--copper) 40% 62%,var(--walnut) 62%)}
+.card div{padding:22px}.card h3{font-size:30px}.card p{margin:8px 0 0;color:var(--walnut)}
+.night{background:var(--blue);color:var(--parch)}.night>p{color:#c9c2b4}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:32px}
+input,select{padding:13px;border:1px solid var(--copper);background:#fff;border-radius:4px;font:inherit;color:var(--blue)}
+form .btn{background:var(--blue);color:var(--parch)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);background:var(--blue);color:var(--honey);padding:14px 24px;border-radius:6px;z-index:9;transition:transform .4s}
+#toast.on{transform:translate(-50%,0)}
+footer{text-align:center;padding:30px;background:var(--walnut);color:var(--parch);font-size:14px}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.ch{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(30px);animation:chin .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*60ms + 300ms)}
+@keyframes chin{to{opacity:1;filter:blur(0);transform:none}}
+#wr{display:inline-block;color:var(--honey);font-style:italic;transition:opacity .3s,filter .3s,transform .3s}
+#wr.out{opacity:0;filter:blur(6px);transform:translateY(-8px)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);transform:translateX(-120%);animation:shim 3s infinite}
+@keyframes shim{to{transform:translateX(120%)}}
+.mq{background:var(--blue);color:var(--honey);overflow:hidden;white-space:nowrap;padding:18px 0;font:400 30px 'Cormorant Garamond',Georgia,serif}
+.mq div{display:inline-block;animation:mq 30s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.card{padding:2px;overflow:visible;background:conic-gradient(from var(--a),transparent 0 68%,var(--honey) 85%,var(--copper)),rgba(184,115,51,.25);animation:beam 5s linear infinite}
+@keyframes beam{to{--a:360deg}}
+.card .in{background:#fff;border-radius:8px;overflow:hidden;position:relative}
+.card .in::before{content:'';position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(228,181,114,.32),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:2}
+.card:hover .in::before{opacity:1}
+.card i{position:relative;overflow:hidden;height:220px}
+.card i::after{content:'';position:absolute;width:60px;height:60px;border-radius:50%;background:var(--honey);left:62%;top:40%;transition:transform 1.2s ease}
+.card:hover i::after{transform:translateY(90px)}
+.card:not(.on){opacity:0}.card.on{animation:beam 5s linear infinite,pop .9s backwards}
+@keyframes pop{from{opacity:0;filter:blur(12px);transform:translateY(40px)}}
+.rv{opacity:0;filter:blur(10px);transform:translateY(24px);transition:opacity .9s,filter .9s,transform .9s}.rv.on{opacity:1;filter:none;transform:none}
+.met{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.met span{position:absolute;width:2px;height:90px;background:linear-gradient(to bottom,transparent,#fff);rotate:37deg;opacity:0;animation:met linear infinite}
+@keyframes met{0%{opacity:0;translate:0 0}3%{opacity:1}22%{opacity:0;translate:-420px 560px}100%{opacity:0;translate:-420px 560px}}
+#met{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0}
+.night{position:relative;overflow:hidden}.night section{position:relative;z-index:2;padding-bottom:240px}
+.sil{position:absolute;left:0;right:0;bottom:0;width:100%;height:210px}
+.walk{animation:walk 45s linear infinite}@keyframes walk{from{transform:translateX(-220px)}to{transform:translateX(1300px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.ch,.card:not(.on),.rv{opacity:1;filter:none;transform:none}}
+@media(max-width:640px){nav div{display:none}}
+main{background:transparent!important}
+main section{background:rgba(245,236,217,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;margin:22vh auto;padding:72px 5vw;max-width:min(1100px,90vw);box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.night{background:transparent}.night section{background:rgba(28,39,64,.62);color:var(--parch)}
+footer{background:rgba(90,62,43,.92)}
+main{color:var(--parch)!important}
+main section{background:rgba(20,28,48,.5);color:var(--parch);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+main section p,main section h2{color:#f5ecd9}
+main .card p,main .card h3{color:#f5ecd9}.card .in{background:rgba(20,28,48,.6)}
+.mq{background:rgba(20,28,48,.4);backdrop-filter:blur(6px)}.night section{background:rgba(20,28,48,.5)}
+.cap{opacity:0}.cap h1,.cap h2,.cap p{text-shadow:0 2px 24px rgba(20,28,48,.7)}
+#cover{position:fixed;inset:0;z-index:100;background:#2b1c14;overflow:hidden}
+.cx-in{position:absolute;left:0;right:0;top:2.5vh;z-index:5;text-align:center;padding:0 6vw}
+.cx-eye{letter-spacing:.35em;text-transform:uppercase;font-size:11px;color:var(--honey);margin:0}
+#cvt{font-size:clamp(28px,4.6vw,60px);letter-spacing:.05em;color:var(--parch);line-height:1.1;margin-top:4px}.cl{display:inline-block}
+.cx-sub{font-size:clamp(13px,1.3vw,17px);color:var(--parch);margin:2px 0 0;letter-spacing:.08em;opacity:.9}
+.jw-box{position:absolute;left:50%;top:57%;height:min(76vh,196vw);aspect-ratio:500/980;perspective:1600px}
+.jw-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.sh{position:absolute;top:16%;height:73.7%;width:32%;z-index:1;background:repeating-linear-gradient(90deg,#6b4a33 0 18px,#553a27 18px 20px);border:3px solid #2e1d12;box-shadow:inset 0 0 0 8px rgba(0,0,0,.18)}
+.shL{left:18%;transform-origin:0 50%}.shR{left:50%;transform-origin:100% 50%}
+.sh::before{content:'';position:absolute;inset:5% 10% 50% 10%;border:3px solid #E4B572;border-radius:70px 70px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 0L22 11L11 22L0 11Z' fill='none' stroke='%23E4B572' stroke-width='1.5'/%3E%3C/svg%3E"),#1d120c}
+.sh::after{content:'';position:absolute;inset:54% 10% 5% 10%;border:3px solid rgba(228,181,114,.7);background:radial-gradient(circle,#E4B572 2px,transparent 3px) 0 0/22px 22px,#4a3222}
+.sh i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--honey);box-shadow:0 0 8px #E4B572;z-index:2}.shL i{right:6%}.shR i{left:6%}
+.jw-glow{position:absolute;left:50%;top:18%;height:70%;width:2px;margin-left:-1px;background:#ffd9a0;box-shadow:0 0 26px 8px rgba(255,200,120,.85);opacity:0;z-index:2}
+.cx-enter{position:absolute;left:50%;top:57%;width:92px;height:92px;margin:-46px 0 0 -46px;border:0;background:none;cursor:pointer;opacity:0;z-index:4}
+.cx-enter svg{width:100%;height:100%;animation:rot2 16s linear infinite;filter:drop-shadow(0 0 4px #160d08)}@keyframes rot2{to{transform:rotate(360deg)}}
+.cx-enter text{font:500 9px Jost,sans-serif;letter-spacing:2px;fill:#E4B572}
+.cx-enter b{position:absolute;inset:31px;border-radius:50%;background:var(--honey);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .3s}.cx-enter:hover b{transform:scale(1.3)}
+.cx-load{position:absolute;left:5vw;bottom:4vh;z-index:5;color:var(--parch);display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+#pct{font:400 clamp(40px,6vw,72px)/1 'Cormorant Garamond',Georgia,serif}.cx-load em{font-style:normal;color:var(--honey)}.cx-load small{flex-basis:100%;letter-spacing:.3em;text-transform:uppercase;font-size:11px;opacity:.8}
+body:not(.open) .ch{animation-play-state:paused}
+</style>
+</head>
+<body>
+<div id="cover"><div class="cx-in"><p class="cx-eye">Sam · Jaisalmer · Rajasthan</p><h1 id="cvt">The Soul of Thar</h1><p class="cx-sub">A softer pace. A wilder beauty.</p></div>
+<div class="jw-box" id="jwb"><div class="sh shL"><i></i></div><div class="sh shR"><i></i></div><div class="jw-glow"></div>
+<svg class="jw-svg" viewBox="0 -80 500 980" overflow="visible"><defs><path id="hp" d="M90 800V330Q90 220 170 190Q205 172 218 138Q236 100 250 78Q264 100 282 138Q295 172 330 190Q410 220 410 330V800Z"/>
+
+<pattern id="pt" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M18 2L34 18L18 34L2 18Z" fill="none" stroke="#E4B572" stroke-opacity=".28"/><circle cx="18" cy="18" r="2" fill="#E4B572" fill-opacity=".35"/></pattern>
+<linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#8a5230"/><stop offset=".5" stop-color="#d49b60"/><stop offset="1" stop-color="#8a5230"/></linearGradient></defs>
+<path fill-rule="evenodd" fill="#2b1c14" d="M-3000 -3000H3500V4000H-3000ZM90 800L90 330Q90 220 170 190Q205 172 218 138Q236 100 250 78Q264 100 282 138Q295 172 330 190Q410 220 410 330L410 800Z"/><path fill-rule="evenodd" fill="url(#pt)" d="M-3000 -3000H3500V4000H-3000ZM90 800L90 330Q90 220 170 190Q205 172 218 138Q236 100 250 78Q264 100 282 138Q295 172 330 190Q410 220 410 330L410 800Z"/><path fill-rule="evenodd" fill="#160d08" d="M48.4 891L48.4 298.8Q48.4 160.2 149.2 122.4Q193.3 99.72 209.68 56.88Q232.36 9 250 -18.72Q267.64 9 290.32 56.88Q306.7 99.72 350.8 122.4Q451.6 160.2 451.6 298.8L451.6 891ZM90 800L90 330Q90 220 170 190Q205 172 218 138Q236 100 250 78Q264 100 282 138Q295 172 330 190Q410 220 410 330L410 800Z"/><path fill-rule="evenodd" fill="url(#sg)" d="M58 870L58 306Q58 174 154 138Q196 116.4 211.6 75.6Q233.2 30 250 3.6Q266.8 30 288.4 75.6Q304 116.4 346 138Q442 174 442 306L442 870ZM90 800L90 330Q90 220 170 190Q205 172 218 138Q236 100 250 78Q264 100 282 138Q295 172 330 190Q410 220 410 330L410 800Z"/><path fill="none" stroke="#E4B572" stroke-width="3" d="M52.4 882.25L52.4 301.8Q52.4 165.95 151.2 128.9Q194.425 106.67 210.48 64.68Q232.71 17.75 250 -9.42Q267.29 17.75 289.52 64.68Q305.575 106.67 348.8 128.9Q447.6 165.95 447.6 301.8L447.6 882.25Z"/><path fill="none" stroke="#E4B572" stroke-width="2" stroke-opacity=".8" d="M90 800L90 330Q90 220 170 190Q205 172 218 138Q236 100 250 78Q264 100 282 138Q295 172 330 190Q410 220 410 330L410 800Z"/>
+<g fill="url(#sg)"><rect x="34" y="330" width="26" height="470" rx="4"/><rect x="440" y="330" width="26" height="470" rx="4"/><rect x="28" y="318" width="38" height="16" rx="3" fill="#E4B572"/><rect x="434" y="318" width="38" height="16" rx="3" fill="#E4B572"/>
+<path d="M20 800H480L470 840H30Z"/><path d="M190 62Q250 -34 310 62Z"/><rect x="184" y="62" width="132" height="14" fill="#B87333"/></g>
+<g stroke="#3a2417" stroke-width="2"><path d="M34 380H60M34 430H60M34 480H60M34 530H60M34 580H60M34 630H60M34 680H60M34 730H60M440 380H466M440 430H466M440 480H466M440 530H466M440 580H466M440 630H466M440 680H466M440 730H466"/></g>
+<path d="M30 840H470L452 868Q250 904 48 868Z" fill="#B87333"/><g fill="#E4B572"><circle cx="85" cy="856" r="7"/><circle cx="145" cy="862" r="7"/><circle cx="205" cy="866" r="7"/><circle cx="265" cy="866" r="7"/><circle cx="325" cy="862" r="7"/><circle cx="385" cy="856" r="7"/><circle cx="250" cy="-52" r="6"/></g>
+<path d="M250 -34V-48" stroke="#E4B572" stroke-width="3"/><path d="M60 868V900L100 868ZM440 868V900L400 868Z" fill="#8a5230"/></svg>
+<button id="enter" class="cx-enter" aria-label="Enter the desert"><svg viewBox="0 0 120 120"><defs><path id="rp" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text><textPath href="#rp" textLength="284">ENTER THE DESERT · SCROLL TO ENTER · </textPath></text></svg><b>↓</b></button></div>
+<div class="cx-load"><span id="pct">0</span><em>%</em><small>Opening the window</small></div></div>
+<canvas id="gl"></canvas>
+<nav><b>The Soul of Thar</b><div><a href="#story">Our Story</a><a href="#stay">Stay</a><a href="#dining">Dining</a><a href="#plan">Plan your stay</a><a href="/pay">Make Payment</a><a href="/book" style="border:1px solid var(--honey);padding:4px 14px;border-radius:4px;color:var(--honey)">Book Now</a></div></nav>
+<div class="cap" id="c0"><p style="letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--honey);margin:0 0 10px">Sam · Jaisalmer · Rajasthan</p><h1 id="t1">The Soul<br>of Thar</h1><p>A softer pace. A wilder beauty.</p><a class="btn" href="#stay">Discover the Experience</a></div>
+<div class="cap" id="c1"><h2>Evenings glow with the warmth of a crackling fire.</h2><p>And the soulful melodies of Rajasthan drift through the stillness of the night.</p></div>
+<div class="cap" id="c2"><h2>As the stars illuminate the dunes.</h2><p>A rare kind of luxury, defined by a profound sense of place, tranquillity and belonging.</p></div>
+<div id="spacer"></div>
+<main><div class="mq"><div id="mqi"></div></div>
+<section id="story" style="text-align:center"><p style="letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--copper)">A desert sanctuary</p><h2 style="max-width:none">Where the Thar reveals its soul.</h2><p style="margin:24px auto 0;max-width:760px;text-align:left">Beyond the familiar, where the golden dunes of Sam stretch into the horizon, discover a sanctuary shaped by the timeless soul of Rajasthan. Rooted in the warmth of Rajasthani hospitality, every detail brings together thoughtful indulgence, enduring craftsmanship and the quiet beauty of the Thar Desert, creating a retreat that feels both extraordinary and intimately yours.</p><p style="margin:18px auto 0;max-width:760px;text-align:left">Here, time follows the rhythm of the desert. Days unfold beneath endless skies, evenings glow with the warmth of a crackling fire, and the soulful melodies of Rajasthan drift through the stillness of the night. As the stars illuminate the dunes, experience a rare kind of luxury, one defined not by extravagance alone, but by a profound sense of place, tranquillity and belonging.</p></section>
+<section id="stay" style="padding-top:0"><p style="letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--copper)">Stay a little differently</p><h2>Rest in desert elegance</h2><p>Intimate tented retreats amid the golden dunes of Sam, where Rajasthani craftsmanship, earthy desert hues and the warmth of Thar hospitality create a stay rooted in place.</p>
+<div class="grid"><div class="card"><i></i><div><p style="margin:0;font-size:14px;color:var(--copper)">01 · A private retreat</p><h3>Luxury Suite</h3><p>A private desert sanctuary shaped by warm textures, considered comfort and the quiet character of Rajasthan.</p></div></div>
+<div class="card"><i></i><div><p style="margin:0;font-size:14px;color:var(--copper)">02 · An elevated escape</p><h3>Signature Suite</h3><p>A distinctive desert hideaway with thoughtful details and an atmosphere made for memorable journeys.</p></div></div></div></section>
+<div class="night"><section id="dining"><p style="letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--honey)">The desert, your way</p><h2>Find your own rhythm in the Thar.</h2><p style="max-width:720px">Across the ever-shifting sands of the Thar, where golden dunes meet an endless sky, discover the timeless stories of the desert, savour exquisite dining beneath the stars, and experience the rare luxury of stillness, where silence speaks and every moment unfolds at its own unhurried pace.</p></section></div>
+<section id="plan"><h2>Plan your stay</h2><p>Tell us your dates and we will reply, or <a href="/book" style="color:var(--honey)">book and pay online now</a>.</p>
+<form id="f"><input required placeholder="Your name"><input required type="email" placeholder="Email"><input required type="date" aria-label="Check-in"><select aria-label="Suite"><option>Luxury Suite</option><option>Signature Suite</option></select><button class="btn" type="submit">Send enquiry</button></form></section>
+</main>
+<footer>Sam Sand Dunes, Jaisalmer, Rajasthan, India<br>© The Soul of Thar. All rights reserved.</footer>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cv=document.getElementById('gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(60,1,.1,300);C.position.set(0,2.6,8);
+var U={uT:{value:0},uWind:{value:1},uSun:{value:new THREE.Vector3(0,.3,-1)},uNight:{value:0},uSunAmt:{value:1},
+uHor:{value:new THREE.Color('#E4B572')},uTop:{value:new THREE.Color('#1C2740')}};
+var hash='float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}';
+var sky=new THREE.Mesh(new THREE.SphereGeometry(150,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:U,
+vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'uniform vec3 uSun,uHor,uTop;uniform float uNight;varying vec3 vP;'+hash+
+'void main(){vec3 d=normalize(vP);float h=clamp(d.y,0.,1.);vec3 c=mix(uHor,uTop,pow(h,.45));float s=max(dot(d,normalize(uSun)),0.);'+
+'c+=vec3(.9,.62,.3)*(pow(s,48.)*.7+pow(s,6.)*.18);c=mix(c,vec3(.96,.8,.5),smoothstep(.9996,.9998,s));'+
+'float st=step(.9965,hs(floor(d.xy*420.)))*uNight*smoothstep(.12,.5,d.y);c+=vec3(st);float m=dot(d,normalize(vec3(.45,.5,-.75)));c+=vec3(.85,.88,1.)*(smoothstep(.9985,.9988,m)+pow(max(m,0.),90.)*.25)*uNight;gl_FragColor=vec4(c,1.);}'}));
+S.add(sky);
+var H='uniform float uT,uWind;float H(vec2 p){float a=sin(p.x*.16+p.y*.05)*1.8+sin(p.x*.31-p.y*.12+1.7)*.9+sin(p.y*.09+p.x*.04)*1.4;'+
+'a+=sin((p.x+uT*1.4*uWind)*2.6+sin(p.y*.8)*2.)*.05;return a-3.4;}';
+var g=new THREE.PlaneGeometry(120,90,150,110);g.rotateX(-Math.PI/2);
+var dune=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,
+vertexShader:H+'varying vec3 vN;varying float vD;void main(){vec3 p=position;p.y=H(p.xz);float e=.35;'+
+'vN=normalize(vec3(H(p.xz-vec2(e,0.))-H(p.xz+vec2(e,0.)),2.*e,H(p.xz-vec2(0.,e))-H(p.xz+vec2(0.,e))));'+
+'vec4 mv=modelViewMatrix*vec4(p,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}',
+fragmentShader:'uniform vec3 uSun,uHor;uniform float uNight,uSunAmt;varying vec3 vN;varying float vD;void main(){'+
+'float l=dot(normalize(vN),normalize(uSun+vec3(0.,.25,0.)))*.5+.5;vec3 c=mix(vec3(.353,.243,.169),vec3(.722,.451,.2),smoothstep(.25,.75,l));'+
+'c=mix(c,vec3(.894,.71,.447),pow(l,5.)*uSunAmt);c*=mix(1.,.38,uNight);c=mix(c,uHor,smoothstep(25.,95.,vD)*.8);gl_FragColor=vec4(c,1.);}'}));
+dune.position.z=-30;S.add(dune);
+var N=1600,pos=new Float32Array(N*3),sd=new Float32Array(N);
+for(var i=0;i<N;i++){pos[i*3]=Math.random()*60-30;pos[i*3+1]=Math.random()*5-.5;pos[i*3+2]=Math.random()*40-30;sd[i]=Math.random();}
+var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));pg.setAttribute('aS',new THREE.BufferAttribute(sd,1));
+S.add(new THREE.Points(pg,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+vertexShader:'uniform float uT,uWind;attribute float aS;void main(){vec3 p=position;p.x=mod(p.x+uT*(3.+aS*5.)*uWind+30.,60.)-30.;p.y+=sin(uT*.8+aS*20.)*.35;'+
+'vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=(1.2+aS*2.2)*(90./-mv.z);gl_Position=projectionMatrix*mv;}',
+fragmentShader:'uniform float uNight;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(.9,.71,.45,(1.-d*2.)*.55*(1.-uNight*.6));}'})));
+function size(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();}
+addEventListener('resize',size);size();
+var mx=0,my=0,p=0,tp=0,wind=1,lastY=0,caps=[c0,c1,c2];
+addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;wind=Math.max(wind,1+Math.abs(e.movementX)*.04);});
+function sm(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);}
+var cA=new THREE.Color(),cB=new THREE.Color('#B87333'),cC=new THREE.Color('#2b3052'),cT=new THREE.Color('#0d1424'),t0=performance.now();
+var SL=new THREE.DirectionalLight('#ffd9a0',1.1),A=new THREE.AmbientLight('#ffdcae',1);S.add(SL,A);
+function M(c){return new THREE.MeshLambertMaterial({color:c});}
+function B(w,h,d,c,x,y,z,g){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);g.add(m);return m;}
+function Sp(r,c,x,y,z,g,a,b,d){var m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),M(c));m.position.set(x,y,z);m.scale.set(a||1,b||1,d||1);g.add(m);}
+function mk(sc){var g=new THREE.Group();g.rotation.order='YZX';g.scale.setScalar(sc);S.add(g);return g;}
+function shade(g,w,d){var m=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));m.rotation.x=-Math.PI/2;m.scale.set(w,d,1);m.position.y=.06;g.add(m);}
+function cap(r,len,c,sh){var pts=[],n=5,i,a;for(i=0;i<=n;i++){a=-Math.PI/2+Math.PI/2*i/n;pts.push(new THREE.Vector2(Math.max(r*Math.cos(a),.001),-len/2+r*Math.sin(a)));}for(i=0;i<=n;i++){a=Math.PI/2*i/n;pts.push(new THREE.Vector2(Math.max(r*Math.cos(a),.001),len/2+r*Math.sin(a)));}return new THREE.Mesh(new THREE.LatheGeometry(pts,12),new THREE.MeshPhongMaterial({color:c,shininess:sh||10}));}
+function PM(c,sh){return new THREE.MeshPhongMaterial({color:c,shininess:sh||8});}
+function person(cloth,turb,skin){var g=new THREE.Group(),t=cap(.26,.55,cloth);t.position.y=1.3;g.add(t);
+var k=new THREE.Mesh(new THREE.CylinderGeometry(.3,.46,.6,14),PM(cloth));k.position.y=.85;g.add(k);
+var h=new THREE.Mesh(new THREE.SphereGeometry(.2,14,12),PM(skin||'#a8744a'));h.position.y=1.92;g.add(h);
+var tb=new THREE.Mesh(new THREE.SphereGeometry(.25,14,10),PM(turb));tb.scale.y=.7;tb.position.y=2.02;g.add(tb);
+function limb(x,y,r,l,c){var p=new THREE.Group();p.position.set(x,y,0);var m=cap(r,l,c);m.position.y=-(l/2+r);p.add(m);g.add(p);return p;}
+g.userData={la:limb(-.4,1.52,.08,.5,cloth),ra:limb(.4,1.52,.08,.5,cloth),ll:limb(-.14,.7,.11,.55,'#efe6d2'),rl:limb(.14,.7,.11,.55,'#efe6d2')};g.scale.setScalar(.95);return g;}
+var J=mk(1.5),paint=new THREE.MeshPhongMaterial({color:'#d9b172',shininess:80,specular:0x998866}),glass=new THREE.MeshPhongMaterial({color:'#0f1b2d',shininess:140,specular:0xaabbcc}),blk=PM('#1b1b20',30);
+var sh=new THREE.Shape();sh.moveTo(-2.1,.6);sh.lineTo(-2.2,1.5);sh.quadraticCurveTo(-2.2,2.6,-1.9,2.6);sh.lineTo(.4,2.6);sh.quadraticCurveTo(.6,2.6,.7,2.35);sh.lineTo(.95,1.85);sh.lineTo(2.0,1.75);sh.quadraticCurveTo(2.3,1.7,2.3,1.4);sh.lineTo(2.25,.7);sh.quadraticCurveTo(2.2,.55,2,.55);sh.lineTo(-2,.55);sh.closePath();
+var bg=new THREE.ExtrudeGeometry(sh,{depth:1.7,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:3,curveSegments:8});bg.translate(0,0,-.85);J.add(new THREE.Mesh(bg,paint));
+var s2=new THREE.Shape();s2.moveTo(-1.95,1.85);s2.lineTo(.78,1.85);s2.lineTo(.5,2.45);s2.lineTo(-1.95,2.45);s2.closePath();var gg=new THREE.ExtrudeGeometry(s2,{depth:2.06,bevelEnabled:false});gg.translate(0,0,-1.03);J.add(new THREE.Mesh(gg,glass));
+function jb(w,h,d,m,x,y,z){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);J.add(b);return b;}
+[-1.5,-.5].forEach(function(x){jb(.14,.62,2.1,paint,x,2.15,0);});var ws=jb(.06,.78,1.55,glass,.86,2.12,0);ws.rotation.z=.46;
+jb(.35,.28,2.05,PM('#2a2a30',40),2.3,.75,0);jb(.08,.45,1.1,blk,2.34,1.25,0);jb(.08,.2,.4,PM('#aa1c1c',60),-2.32,1.4,.7);jb(.08,.2,.4,PM('#aa1c1c',60),-2.32,1.4,-.7);
+[.7,-.7].forEach(function(z){var l=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),new THREE.MeshBasicMaterial({color:'#fff4cc'}));l.scale.x=.5;l.position.set(2.32,1.4,z*.93);J.add(l);jb(.05,.05,.05,blk,0,0,0).visible=false;jb(.4,.1,.1,paint,.7,1.95,z*1.5).visible=false;});
+[.7,-.7].forEach(function(z){jb(3.2,.06,.06,blk,-.7,2.72,z);});for(var q=0;q<6;q++)jb(.06,.06,1.5,blk,-2+q*.55,2.72,0);jb(1,.4,1.1,PM('#7a5230',5),-.9,2.95,0);
+var sp2=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.3,20),PM('#17171b',20));sp2.rotation.z=Math.PI/2;sp2.position.set(-2.5,1.55,0);J.add(sp2);
+Sp(.21,'#a8744a',-.3,2.12,.42,J);Sp(.26,'#f3ead8',-.3,2.26,.42,J,1,.7,1);Sp(.21,'#a8744a',-.3,2.12,-.42,J);Sp(.26,'#e8dcc4',-.3,2.26,-.42,J,1,.7,1);
+var tg=new THREE.CylinderGeometry(.62,.62,.42,24),rg=new THREE.CylinderGeometry(.4,.4,.44,16);tg.rotateX(Math.PI/2);rg.rotateX(Math.PI/2);
+[[1.4,1.08],[1.4,-1.08],[-1.4,1.08],[-1.4,-1.08]].forEach(function(q){var w=new THREE.Group();w.position.set(q[0],.62,q[1]);w.userData.w=1;w.add(new THREE.Mesh(tg,PM('#111114',10)));w.add(new THREE.Mesh(rg,PM('#c8c8d0',90)));
+var a=new THREE.Mesh(new THREE.BoxGeometry(.14,.74,.46),PM('#55555e',50)),b=a.clone();b.rotation.z=Math.PI/2;w.add(a);w.add(b);J.add(w);});
+var beam=new THREE.Mesh(new THREE.ConeGeometry(1.1,4,16,1,true),new THREE.MeshBasicMaterial({color:'#E4B572',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.z=Math.PI/2;beam.position.set(4.3,1.4,0);J.add(beam);shade(J,2.8,1.5);
+function camel(rider){var c=mk(1.5),k='#c9a06a';function P(m,x,y,z,rz){m.position.set(x,y,z);m.rotation.z=rz||0;c.add(m);return m;}
+var b=cap(.8,1.6,k);b.scale.z=.85;P(b,0,2.35,0,Math.PI/2);P(cap(.5,.3,k),-.2,3.1,0);P(cap(.22,1.5,k),1.5,3.2,0,-.7);P(cap(.2,.55,'#b98d58'),2.15,4.0,0,-1.3);P(cap(.05,.7,'#8a5a2b'),-1.75,2.4,0,.3);
+var lg=[];[[.95,.4],[.95,-.4],[-.95,.4],[-.95,-.4]].forEach(function(q){var l=new THREE.Group();l.position.set(q[0],1.8,q[1]);var m=cap(.13,1.4,k);m.position.y=-.83;l.add(m);c.add(l);lg.push(l);});c.userData.legs=lg;
+var bl=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,1.5),PM('#9b2f2f'));bl.position.set(.6,3.12,0);c.add(bl);
+if(rider){var r=person(rider,'#f3ead8');r.position.set(.6,2.65,0);r.rotation.y=Math.PI/2;c.add(r);}shade(c,2.8,.9);return c;}
+var DOT=(function(){var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+var CM=[camel('#2a6f6b'),camel(0),camel('#b0392b')],DN=60,dp=new Float32Array(DN*3),dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+var dust=new THREE.Points(dg,new THREE.PointsMaterial({map:DOT,color:'#E4B572',size:1.6,transparent:true,opacity:.4,depthWrite:false}));dust.frustumCulled=false;S.add(dust);
+function place(g,x,z,dx,dz){var l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;g.position.set(x,Hd(x,z+30),z);g.rotation.y=-Math.atan2(dz,dx);g.rotation.z=Math.atan2(Hd(x+ux*1.5,z+30+uz*1.5)-Hd(x-ux*1.5,z+30-uz*1.5),3);}
+function upd(t,n){var q=U.uSun.value;SL.position.set(q.x*60,Math.max(q.y,.15)*60,q.z*60);SL.intensity=1.3*(1-n*.7);A.intensity=1.05-.5*n;act(t,n);
+var a=-1.1+t*.16,x=16*Math.cos(a),z=-12+5*Math.sin(a);place(J,x,z,-16*Math.sin(a),5*Math.cos(a));J.position.y+=Math.sin(t*14)*.02;
+J.children.forEach(function(c){if(c.userData.w)c.rotation.z-=.25;});beam.material.opacity=.4*n;
+for(var i=DN-1;i>0;i--){dp[i*3]=dp[i*3-3]-.03;dp[i*3+1]=dp[i*3-2]+.012;dp[i*3+2]=dp[i*3-1]+(Math.random()-.5)*.06;}
+dp[0]=J.position.x-3*Math.cos(-J.rotation.y);dp[1]=J.position.y+.5;dp[2]=J.position.z+3*Math.sin(-J.rotation.y)*-1;dg.attributes.position.needsUpdate=true;
+CM.forEach(function(c,k){var cx=((t*1.3-k*6)%56+56)%56-28,cz=-19+2*Math.sin(cx*.2);place(c,cx,cz,1,.4*Math.cos(cx*.2));c.userData.legs.forEach(function(l,j){l.rotation.z=Math.sin(t*3.2+(j%2?0:Math.PI)+k)*.45;});});}
+
+// ---- desert night: real-looking fire, tents, people, lanterns ----
+var NG=new THREE.Group();S.add(NG);var FX=-3.5,FZ=-11;
+function gy(x,z){return Hd(x,z+30);}
+var FG=new THREE.Group();FG.position.set(FX,gy(FX,FZ),FZ);NG.add(FG);
+[0,1.05,2.1].forEach(function(r){var l=cap(.16,2,'#3b2418');l.rotation.z=Math.PI/2;l.rotation.y=r;l.position.y=.2;FG.add(l);});
+function fire(N,h,sz,sp,gr,col,add){var sa=new Float32Array(N*3);for(var i=0;i<N*3;i++)sa[i]=Math.random();var gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3));gm.setAttribute('aS',new THREE.BufferAttribute(sa,3));
+var u={uT:{value:0},uK:{value:0},uH:{value:h},uSz:{value:sz},uSp:{value:sp},uG:{value:gr},uC:{value:new THREE.Color(col)},uA:{value:add?1:0}};
+var pt=new THREE.Points(gm,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,
+vertexShader:'attribute vec3 aS;uniform float uT,uK,uH,uSz,uSp,uG;varying float vA;void main(){float a=fract(uT*uSp+aS.x);vec3 p=vec3((aS.y-.5)*1.2*(1.-a*.4),a*uH,(aS.z-.5)*1.2*(1.-a*.4));p.x+=sin(uT*3.+aS.y*20.)*.2*a;vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=uK*uSz*(1.+uG*a)*(80./-mv.z)*(.6+aS.y);vA=a;gl_Position=projectionMatrix*mv;}',
+fragmentShader:'uniform vec3 uC;uniform float uA;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=(1.-d)*(1.-vA);a*=a*1.5;vec3 c=uA>.5?mix(vec3(1.,.92,.55),vec3(1.,.32,.04),vA):uC;gl_FragColor=vec4(c,a*(uA>.5?1.:.3));}'}));pt.frustumCulled=false;FG.add(pt);return u;}
+var fu=[fire(60,7,2.4,.12,1.4,'#2a2622',0),fire(160,3.4,2.2,.9,-.5,'#ff7a1a',1),fire(40,6.5,.5,.55,-.3,'#ffb347',1)];
+var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:'#ff8a30',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));glow.scale.set(10,10,1);glow.position.y=.9;FG.add(glow);
+var FL=new THREE.PointLight('#ffa648',0,40);FL.position.y=2.2;FG.add(FL);
+var tents=[[-10,-14],[4.5,-15],[9,-11.5]].map(function(q,i){var t=new THREE.Group(),mt=new THREE.MeshPhongMaterial({color:'#e6d6b4',shininess:5,emissive:'#ff9a40',emissiveIntensity:0,side:THREE.DoubleSide});
+var w=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,1.3,18,1,true),mt);w.position.y=.65;var r=new THREE.Mesh(new THREE.ConeGeometry(2.5,1.7,18),mt);r.position.y=2.15;t.add(w,r);
+var d=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.1),new THREE.MeshBasicMaterial({color:'#ffcf80'}));d.position.set(0,.6,2.21);t.add(d);t.userData.mt=mt;t.position.set(q[0],gy(q[0],q[1]),q[1]);t.rotation.y=i*1.1;NG.add(t);return t;});
+var cols=['#c0392b','#1d6f6b','#d98b2b','#6a3d8f','#2d5fa8'],dancers=[0,1,2].map(function(i){var d=person(cols[i],i%2?'#f3ead8':'#c0392b');NG.add(d);return d;});
+var seated=[0.6,3.7].map(function(a,i){var x=FX+Math.cos(a)*3.6,z=FZ+Math.sin(a)*3.6,d=person(cols[3+i],'#f3ead8');d.position.set(x,gy(x,z)-.42,z);d.rotation.y=Math.atan2(FX-x,FZ-z);d.userData.ll.rotation.x=d.userData.rl.rotation.x=-1.45;d.userData.la.rotation.x=d.userData.ra.rotation.x=-.8;NG.add(d);return d;});
+var LN=60,la=new Float32Array(LN*3),lsd=[];for(var i=0;i<LN;i++){lsd.push(Math.random());la[i*3]=-14+Math.random()*28;la[i*3+2]=-8-Math.random()*16;}
+var lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(la,3));
+var lant=new THREE.Points(lg,new THREE.PointsMaterial({map:DOT,color:'#ffcf80',size:.9,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));lant.frustumCulled=false;S.add(lant);
+function act(t,n){var k=sm(.5,.72,st.sp);NG.visible=k>.01;NG.position.y=-(1-k)*4;FL.intensity=3*n*(.85+.15*Math.sin(t*23));glow.material.opacity=.55*k;
+fu.forEach(function(u){u.uT.value=t;u.uK.value=k;});tents.forEach(function(m){m.userData.mt.emissiveIntensity=n*.25;});
+dancers.forEach(function(d,i){var a=t*.6+i*2.09,x=FX+Math.cos(a)*2.8,z=FZ+Math.sin(a)*2.8,u=d.userData;d.position.set(x,gy(x,z)+Math.abs(Math.sin(t*5+i))*.12,z);d.rotation.y=Math.atan2(FX-x,FZ-z)+Math.sin(t*2+i)*.3;
+u.ra.rotation.z=2.3+Math.sin(t*6+i)*.35;u.la.rotation.z=-2.3-Math.sin(t*6+i+1)*.35;u.ll.rotation.x=Math.sin(t*5+i)*.5;u.rl.rotation.x=-Math.sin(t*5+i)*.5;});
+for(var i=0;i<LN;i++)la[i*3+1]=.5+((t*.7+lsd[i]*14)%14);lg.attributes.position.needsUpdate=true;lant.material.opacity=.9*sm(.45,.7,st.sp);}
+var st={sp:0},K=[[0,2.6,8,0,1.6,-12],[-6,2.8,6,3,1.4,-14],[6,3,6,-2,1.4,-14],[0,3.3,1.5,0,1.8,-16]];
+function frame(){
+var y=scrollY,mxs=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+if(!window.gsap)st.sp+=(Math.min(1,y/mxs)-st.sp)*.06;var sp=st.sp;
+wind=Math.max(1,wind*.96)+Math.min(Math.abs(y-lastY)*.02,2.5);lastY=y;wind=Math.min(wind,5);
+var t=(performance.now()-t0)/1000*(reduce?.2:1);U.uT.value=t;U.uWind.value=reduce?.3:wind;
+var el=.3-.5*sm(0,.6,sp);U.uSun.value.set(0,Math.sin(el),-Math.cos(el));
+var n=sm(.4,.85,sp);U.uNight.value=n;U.uSunAmt.value=1-sm(.4,.75,sp);
+cA.set('#E4B572').lerp(cB,sm(0,.45,sp)).lerp(cC,sm(.4,.85,sp));U.uHor.value.copy(cA);U.uTop.value.set('#1C2740').lerp(cT,sm(.3,.9,sp));
+var s2=sp*(K.length-1),i=Math.min(K.length-2,Math.floor(s2)),f=sm(0,1,s2-i),a=K[i],b=K[i+1],v=a.map(function(q,j){return q+(b[j]-q)*f;});
+C.position.x+=(v[0]+mx*2-C.position.x)*.05;C.position.y+=(v[1]-my*.8-C.position.y)*.05;C.position.z+=(v[2]-C.position.z)*.05;C.lookAt(v[3],v[4]-my*.5,v[5]);
+upd(t,n);
+R.render(S,C);requestAnimationFrame(frame);}
+frame();
+document.querySelectorAll('.card').forEach(function(c){
+c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='rotateY('+x*14+'deg) rotateX('+-y*14+'deg) translateZ(10px)';});
+c.addEventListener('pointerleave',function(){c.style.transform='';});});
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},3800);}
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var f=e.target,el=f.elements,d={kind:'plan',name:el[0].value,email:el[1].value,arrival:el[2].value,suite:el[3].value};
+fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Please try again');return j;});}).then(function(){toast('Thank you. We will reply with availability shortly.');f.reset();}).catch(function(x){toast(x.message);});});
+// ---- extras: safari jeep, night, Magic UI style text effects ----
+function Hd(x,z){return Math.sin(x*.16+z*.05)*1.8+Math.sin(x*.31-z*.12+1.7)*.9+Math.sin(z*.09+x*.04)*1.4-3.4;}
+(function ml(){var e=document.getElementById('met');if(e)e.style.opacity=U.uNight.value;requestAnimationFrame(ml);})();
+function meteors(el,k){var h='';for(var i=0;i<k;i++)h+='<span style="left:'+(20+Math.random()*90)+'%;top:'+(Math.random()*40-10)+'%;animation-duration:'+(5+Math.random()*7)+'s;animation-delay:'+Math.random()*8+'s"></span>';el.innerHTML=h;}
+var mt=document.createElement('div');mt.id='met';mt.className='met';document.body.appendChild(mt);meteors(mt,9);
+var nt=document.querySelector('.night'),nm=document.createElement('div');nm.className='met';nt.appendChild(nm);meteors(nm,8);
+// letters blur-in
+(function(){var h=document.getElementById('t1'),i=0;h.innerHTML=h.innerHTML.split('<br>').map(function(l){return l.split('').map(function(c){return '<span class="ch" style="--i:'+(i++)+'">'+(c==' '?'&nbsp;':c)+'</span>';}).join('');}).join('<br>');})();
+// marquee
+(function(){var s='Luxury Suite  ✦  Signature Suite  ✦  A crackling fire  ✦  Melodies of Rajasthan  ✦  Stars over the dunes  ✦  Sam · Jaisalmer  ✦  ';document.getElementById('mqi').textContent=s.repeat(4);})();
+// cards: wrap, spotlight, reveal
+document.querySelectorAll('.card').forEach(function(c){var d=document.createElement('div');d.className='in';while(c.firstChild)d.appendChild(c.firstChild);c.appendChild(d);
+c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();d.style.setProperty('--mx',(e.clientX-r.left)+'px');d.style.setProperty('--my',(e.clientY-r.top)+'px');});});
+var L='abcdefghijklmnopqrstuvwxyz';function scr(el){var o=el.textContent,f=0;var iv=setInterval(function(){el.textContent=o.split('').map(function(c,i){return c==' '||i<f/1.4?c:L[Math.floor(Math.random()*26)];}).join('');if(++f>o.length*1.4+2){el.textContent=o;clearInterval(iv);}},35);}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;t.classList.add('on');if(t.tagName=='H2')scr(t);io.unobserve(t);});},{threshold:.25});
+document.querySelectorAll('section>p,form').forEach(function(e){e.classList.add('rv');});
+document.querySelectorAll('.card,.rv,section h2').forEach(function(e){io.observe(e);});
+
+if(window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);
+gsap.to(st,{sp:1,ease:'none',scrollTrigger:{trigger:document.documentElement,start:'top top',end:'bottom bottom',scrub:1.2}});
+var tl=gsap.timeline({scrollTrigger:{trigger:'#spacer',start:'top top',end:'bottom bottom',scrub:true}});
+tl.fromTo('#c0',{opacity:1,y:0},{opacity:0,y:-40,duration:.12},.04).fromTo('#c1',{opacity:0,y:40},{opacity:1,y:0,duration:.1},.28).to('#c1',{opacity:0,y:-40,duration:.1},.58).fromTo('#c2',{opacity:0,y:40},{opacity:1,y:0,duration:.1},.74).to('#c2',{opacity:0,y:-40,duration:.08},.92).to({},{duration:0},1);
+gsap.from('nav',{y:-40,opacity:0,duration:1,delay:.2});
+gsap.utils.toArray('main section h2').forEach(function(h){gsap.from(h,{x:-60,opacity:0,duration:1,scrollTrigger:{trigger:h,start:'top 85%'}});});
+}else{c0.style.opacity=1;}
+(function(){var cov=document.getElementById('cover'),G=window.gsap,ready=false,ok=false,t=document.getElementById('cvt'),pc=document.getElementById('pct'),bx=document.getElementById('jwb');
+t.innerHTML=t.textContent.split('').map(function(c){return '<span class="cl">'+(c==' '?'&nbsp;':c)+'</span>';}).join('');
+document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+if(G){var o={v:0};G.set(bx,{xPercent:-50,yPercent:-50,transformOrigin:'50% 52%'});G.set('.cx-enter',{scale:.6});
+G.timeline().from(bx,{scale:.92,opacity:0,duration:1.2,ease:'power3.out'},0)
+.from('.cl',{yPercent:120,opacity:0,rotate:5,duration:1.1,ease:'power4.out',stagger:.045},.3).from('.cx-eye,.cx-sub',{y:14,opacity:0,duration:.8,stagger:.15},.9)
+.to(o,{v:100,duration:3.2,ease:'power1.inOut',onUpdate:function(){pc.textContent=Math.round(o.v);}},0)
+.to('.jw-glow',{opacity:1,duration:3.2},0).to('.shL',{rotateY:2.5,duration:.8,yoyo:true,repeat:3,ease:'sine.inOut'},1).to('.shR',{rotateY:-2.5,duration:.8,yoyo:true,repeat:3,ease:'sine.inOut'},1)
+.to('.cx-load',{opacity:0,duration:.5},3.3).to('.cx-enter',{opacity:1,scale:1,duration:.8,ease:'back.out(2)'},3.5).call(function(){ready=true;},null,3.6);}
+else{ready=true;pc.textContent=100;document.getElementById('enter').style.opacity=1;}
+function open(){if(!ready||ok)return;ok=true;document.body.classList.add('open');function done(){cov.remove();document.documentElement.style.overflow='';document.body.style.overflow='';}
+if(G){cov.style.background='transparent';G.timeline({onComplete:done}).to('.cx-in,.cx-enter,.cx-load,.jw-glow',{opacity:0,duration:.5},0)
+.to('.shL',{rotateY:108,duration:1.8,ease:'power3.inOut'},.2).to('.shR',{rotateY:-108,duration:1.8,ease:'power3.inOut'},.2)
+.to(bx,{scale:10,duration:1.7,ease:'power3.in'},1.3).to(cov,{opacity:0,duration:.4},2.9);}else done();}
+['wheel','touchmove','keydown'].forEach(function(e){addEventListener(e,open,{passive:true});});document.getElementById('enter').addEventListener('click',open);})();
+</script>
+</body>
+</html>
