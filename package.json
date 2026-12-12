@@ -1,3 +1,18 @@
-{"name":"soul-of-thar-app","version":"1.0.0","private":true,
-"scripts":{"dev":"next dev","build":"next build","start":"next start","test":"node scripts/e2e.mjs"},
-"dependencies":{"next":"14.2.15","react":"18.3.1","react-dom":"18.3.1","pg":"8.13.1","@electric-sql/pglite":"0.2.12"}}
+{
+  "name": "soul-of-thar-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.2.12",
+    "next": "16.5.1",
+    "pg": "8.13.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  }
+}
