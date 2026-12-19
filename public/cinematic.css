@@ -1,0 +1,98 @@
+/* THE SOUL OF THAR — cinematic editorial layer.
+   Original Rajasthani window entrance and all booking routes are untouched. */
+:root{--thar-ink:#110f0c;--thar-paper:#eae0cc;--thar-gold:#d5ac6d;--thar-rust:#9b6845}
+html{scroll-behavior:smooth}
+body{background:var(--thar-ink)}
+body.thar-designed #gl{opacity:0;pointer-events:none}
+body.thar-designed .cap{display:none!important}
+body.thar-designed #spacer{height:100svh;min-height:680px}
+body.thar-designed nav{z-index:21;padding:25px 4.5vw;background:linear-gradient(180deg,rgba(8,7,6,.66),transparent);transition:background .3s}
+body.thar-designed nav b{font:400 25px 'Cormorant Garamond',Georgia,serif;letter-spacing:.02em;color:#f2e1c2}
+body.thar-designed nav a{font:400 10px/1.6 Jost,Arial,sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#fffaec}
+body.thar-designed nav a[href="/book"]{border:1px solid rgba(235,205,162,.8)!important;padding:11px 17px!important;border-radius:0!important}
+body.thar-designed nav a:hover{color:var(--thar-gold)}
+.thar-hero{position:fixed;inset:0;z-index:2;overflow:hidden;background:#251b13;pointer-events:none}
+.thar-hero-image{position:absolute;inset:-6%;background-image:url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2400&q=85');background-size:cover;background-position:center 54%;transform:scale(var(--hero-scale,1.04)) translate3d(0,var(--hero-pan,0px),0);filter:sepia(.15) saturate(.84) contrast(1.06);will-change:transform}
+.thar-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,9,7,.69) 0%,rgba(22,14,9,.29) 50%,rgba(14,10,7,.22)),linear-gradient(0deg,rgba(9,7,5,.78),transparent 32%,rgba(7,6,5,.27));pointer-events:none}
+.thar-hero-grain{position:absolute;inset:0;z-index:3;opacity:.17;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E")}
+.thar-hero-content{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:19vh 8vw 13vh;color:#f8ebd7}
+.thar-eyebrow{margin:0 0 21px!important;letter-spacing:.38em!important;font:500 10px/1.4 Jost,Arial,sans-serif!important;text-transform:uppercase;color:#e6c99d!important}
+.thar-hero h1{font:400 clamp(72px,11vw,183px)/.8 'Cormorant Garamond',Georgia,serif;letter-spacing:-.045em;margin:0 0 29px;max-width:1050px}
+.thar-hero h1 em,.thar-display em{font-weight:400;color:#e4bd80}
+.thar-hero-sub{max-width:430px!important;font:300 clamp(14px,1.4vw,18px)/1.8 Jost,Arial,sans-serif!important;color:#f7e9d5!important}
+.thar-hero-bottom{position:absolute;z-index:5;bottom:37px;left:8vw;right:8vw;display:flex;justify-content:space-between;align-items:center;font:500 10px/1.4 Jost,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#efdfc5}
+.thar-hero-bottom .scroll-tick{display:inline-block;animation:thar-down 2s ease-in-out infinite}
+@keyframes thar-down{50%{transform:translateY(8px)}}
+body.thar-designed main{position:relative;z-index:6;max-width:none;width:100%;background:var(--thar-ink);color:var(--thar-paper);overflow:clip}
+body.thar-designed main section{max-width:none;margin:0;padding:0}
+.thar-statement{min-height:88vh;display:grid!important;grid-template-columns:1fr 1fr;align-items:center;gap:7vw;padding:12vw 9vw!important;background:#17120e}
+.thar-statement .thar-num{font:500 10px Jost,sans-serif;letter-spacing:.2em;color:var(--thar-gold)}
+.thar-display{font:400 clamp(62px,7vw,116px)/.94 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
+.thar-statement-copy{align-self:end;padding-bottom:3vw;max-width:445px}
+.thar-statement-copy p{font:300 17px/1.95 Jost,sans-serif;color:#c4b29c}
+.thar-text-link{display:inline-flex;align-items:center;gap:23px;color:#e7c28e!important;text-decoration:none;font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid #a68a65;padding-bottom:12px;margin-top:25px;transition:gap .3s}
+.thar-text-link:hover{gap:34px}
+.thar-film{position:relative;height:340vh;z-index:1}
+.thar-film-sticky{position:sticky;top:0;height:100vh;min-height:600px;overflow:hidden;background:#1c1815}
+.thar-film-frame{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.17);transition:opacity .7s ease;will-change:transform,opacity}
+.thar-film-frame.is-active{opacity:1}
+.thar-film-frame[data-frame="0"]{background-image:url('https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=2400&q=85')}
+.thar-film-frame[data-frame="1"]{background-image:url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2400&q=85')}
+.thar-film-frame[data-frame="2"]{background-image:url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2400&q=85')}
+.thar-film-shade{position:absolute;inset:0;background:linear-gradient(90deg,#080706bb,transparent 76%),linear-gradient(0deg,#0807069e,transparent 45%)}
+.thar-film-copy{position:absolute;left:9vw;right:9vw;bottom:17vh;z-index:2;max-width:900px;color:#fff1dd;opacity:0;transform:translateY(32px);transition:opacity .6s ease,transform .7s ease;pointer-events:none}
+.thar-film-copy.is-active{opacity:1;transform:translateY(0)}
+.thar-film-copy h2{font:400 clamp(64px,8vw,132px)/.86 'Cormorant Garamond',Georgia,serif;letter-spacing:-.04em;margin:19px 0!important}
+.thar-film-copy p{font:300 17px/1.8 Jost,sans-serif;max-width:410px;color:#efe4d3}
+.thar-film-progress{position:absolute;right:7vw;bottom:9vh;z-index:3;display:flex;gap:10px}
+.thar-film-progress span{display:block;width:34px;height:2px;background:#f5e9d758;transition:background .3s,width .3s}
+.thar-film-progress span.is-active{background:#e5be82;width:74px}
+.thar-rooms{padding:140px 8vw 160px!important;background:#ece2cf;color:#231b17}
+.thar-section-top{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:60px}
+.thar-section-top h2{font:400 clamp(64px,7.5vw,122px)/.94 'Cormorant Garamond',serif;letter-spacing:-.04em;margin:0}
+.thar-section-top p{max-width:270px;font:300 14px/1.8 Jost,sans-serif;color:#65523e}
+.thar-room-grid{display:grid;grid-template-columns:1.18fr .82fr;align-items:start;gap:4.5vw}
+.thar-room{position:relative}
+.thar-room:nth-child(2){margin-top:130px}
+.thar-room-image{position:relative;aspect-ratio:4/5;overflow:hidden;background:#665240}
+.thar-room:nth-child(2) .thar-room-image{aspect-ratio:4/4.5}
+.thar-room-image img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);transition:transform 1.25s cubic-bezier(.2,.75,.2,1);filter:saturate(.78) sepia(.13)}
+.thar-room:hover img{transform:scale(1)}
+.thar-room-index{position:absolute;left:24px;top:20px;color:#fff;letter-spacing:.2em;font-size:11px}
+.thar-room-line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bcb09d;padding:22px 0 13px}
+.thar-room-line h3{font:400 clamp(34px,3.7vw,60px)/1 'Cormorant Garamond',Georgia,serif}
+.thar-room-line a{font-size:21px;color:#4b3928;text-decoration:none}
+.thar-room>p{color:#66523e;font:300 14px/1.9 Jost,sans-serif;max-width:420px}
+.thar-break{height:72vh;min-height:490px;position:relative;overflow:hidden;display:grid;place-items:center;text-align:center;color:#fff2de}
+.thar-break-image{position:absolute;inset:0;background:linear-gradient(#08060566,#0806057f),url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2200&q=85') center 65%/cover;transform:scale(1.08)}
+.thar-break-content{position:relative;padding:30px}
+.thar-break h2{font:400 clamp(64px,8vw,142px)/.86 'Cormorant Garamond',Georgia,serif}
+.thar-experiences{padding:135px 8vw 145px!important;background:#17120e}
+.thar-experiences .thar-section-top p{color:#bcaa95}
+.thar-experience-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:19px}
+.thar-experience-card{position:relative;min-height:560px;overflow:hidden;background:#4a3424}
+.thar-experience-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.66) sepia(.25);transition:transform 1.3s cubic-bezier(.2,.8,.2,1),filter .5s}
+.thar-experience-card:hover img{transform:scale(1.12);filter:brightness(.82) sepia(.13)}
+.thar-experience-card::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0e0a08df,transparent 55%)}
+.thar-experience-card .inner{position:absolute;left:28px;right:25px;bottom:30px;z-index:2}
+.thar-experience-card small{font:500 10px Jost,sans-serif;letter-spacing:.25em;color:#d8b786}
+.thar-experience-card h3{font:400 clamp(38px,4vw,62px)/.95 'Cormorant Garamond',serif;margin:15px 0 0}
+.thar-book-banner{display:flex;justify-content:space-between;align-items:center;gap:30px;padding:80px 9vw;background:#b78956;color:#1d140e}
+.thar-book-banner h2{font:400 clamp(48px,6vw,98px)/.9 'Cormorant Garamond',Georgia,serif}
+.thar-book-banner a{padding:17px 30px;border:1px solid #26180e;color:#26180e;text-decoration:none;font:500 11px Jost,sans-serif;text-transform:uppercase;letter-spacing:.14em;white-space:nowrap;transition:background .3s,color .3s}
+.thar-book-banner a:hover{background:#21150e;color:#f5e6d1}
+body.thar-designed #plan{padding:100px 9vw 115px!important;background:#191511}
+body.thar-designed #plan h2{font:400 clamp(54px,6vw,94px)/.95 'Cormorant Garamond',serif}
+body.thar-designed #plan p{color:#cbbba5}
+body.thar-designed #plan input,body.thar-designed #plan select{color:#241a13;background:#eee4d3;border:1px solid #ad9c82}
+body.thar-designed #plan form .btn{background:#b89160;color:#17100b}
+body.thar-designed footer{position:relative;z-index:7;background:#0d0a08;padding:50px;color:#b8a28a}
+.thar-reveal{opacity:0;transform:translateY(48px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.thar-reveal.in-view{opacity:1;transform:translateY(0)}
+.thar-cursor{position:fixed;width:30px;height:30px;border:1px solid #e9c592;border-radius:50%;z-index:80;pointer-events:none;mix-blend-mode:difference;transform:translate(-50%,-50%);transition:width .25s,height .25s,opacity .2s;opacity:0}
+.thar-cursor.active{width:60px;height:60px}
+.thar-credit{font:10px/1.8 Jost,sans-serif;letter-spacing:.07em;color:#9e8b72;text-align:center;background:#0d0a08;padding:0 15px 22px}
+.thar-menu-button{display:none;background:transparent;color:white;border:1px solid #b89a70;padding:9px 12px;font:12px Jost,sans-serif;letter-spacing:.1em}
+@media (max-width:900px){body.thar-designed nav{padding:18px 5vw}body.thar-designed nav>div{display:none;position:absolute;top:67px;left:0;right:0;background:#15110fed;padding:25px 7vw;flex-direction:column;gap:16px}body.thar-designed nav.menu-open>div{display:flex}.thar-menu-button{display:block}.thar-hero-content{padding-left:7vw}.thar-hero h1{font-size:clamp(72px,14vw,125px)}.thar-statement{grid-template-columns:1fr;gap:30px;padding:110px 8vw!important}.thar-statement-copy{align-self:auto}.thar-room-grid{gap:25px}.thar-experience-card{min-height:430px}}
+@media (max-width:640px){body.thar-designed #spacer{height:100svh;min-height:0}.thar-hero h1{font-size:clamp(66px,16vw,99px)}.thar-hero-content{padding:24vh 7vw 15vh}.thar-hero-bottom{left:7vw;right:7vw}.thar-film-copy{left:7vw;right:7vw;bottom:23vh}.thar-film-copy h2{font-size:clamp(62px,13vw,85px)}.thar-rooms{padding:85px 7vw 100px!important}.thar-section-top{display:block;margin-bottom:35px}.thar-section-top h2{font-size:65px}.thar-room-grid{grid-template-columns:1fr;gap:35px}.thar-room:nth-child(2){margin-top:0}.thar-room-image,.thar-room:nth-child(2) .thar-room-image{aspect-ratio:4/4.2}.thar-experiences{padding:90px 7vw!important}.thar-experience-grid{grid-template-columns:1fr}.thar-experience-card{min-height:460px}.thar-break{height:60vh;min-height:370px}.thar-break h2{font-size:67px}.thar-book-banner{display:block;padding:65px 7vw}.thar-book-banner h2{margin-bottom:35px}body.thar-designed #plan{padding:80px 7vw!important}.thar-cursor{display:none}}
+@media (prefers-reduced-motion:reduce){.thar-reveal{opacity:1;transform:none}.thar-hero-image,.thar-film-frame,.thar-room-image img,.thar-experience-card img{transition:none!important;transform:none!important}.thar-hero-bottom .scroll-tick{animation:none}}
