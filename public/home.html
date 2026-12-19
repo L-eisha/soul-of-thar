@@ -99,6 +99,7 @@ main .card p,main .card h3{color:#f5ecd9}.card .in{background:rgba(20,28,48,.6)}
 #pct{font:400 clamp(40px,6vw,72px)/1 'Cormorant Garamond',Georgia,serif}.cx-load em{font-style:normal;color:var(--honey)}.cx-load small{flex-basis:100%;letter-spacing:.3em;text-transform:uppercase;font-size:11px;opacity:.8}
 body:not(.open) .ch{animation-play-state:paused}
 </style>
+<link rel="stylesheet" href="/cinematic.css">
 </head>
 <body>
 <div id="cover"><div class="cx-in"><p class="cx-eye">Sam · Jaisalmer · Rajasthan</p><h1 id="cvt">The Soul of Thar</h1><p class="cx-sub">A softer pace. A wilder beauty.</p></div>
@@ -306,5 +307,6 @@ if(G){cov.style.background='transparent';G.timeline({onComplete:done}).to('.cx-i
 .to(bx,{scale:10,duration:1.7,ease:'power3.in'},1.3).to(cov,{opacity:0,duration:.4},2.9);}else done();}
 ['wheel','touchmove','keydown'].forEach(function(e){addEventListener(e,open,{passive:true});});document.getElementById('enter').addEventListener('click',open);})();
 </script>
+<script src="/cinematic.js" defer></script>
 </body>
 </html>
