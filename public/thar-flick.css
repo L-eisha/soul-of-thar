@@ -1,0 +1,22 @@
+/* CUSTOMISE — GSAP Flick Cards: adjust all colours and sizes here */
+:root{--f-bg:#050505;--f-text:#fff;--f-muted:#d7bd9f;--f-gold:#d8b67b;--f-card-width:clamp(150px,min(30vw,50vh),380px);--f-radius:14px;--f-perspective:1400px;--f-glow-blur:90px;--f-glow-opacity:.16;--f-arrow-size:52px}
+#thar-flick{position:relative;z-index:7;height:100vh;height:100dvh;min-height:420px;max-width:none!important;padding:0!important;background:var(--f-bg);color:var(--f-text);perspective:var(--f-perspective);overflow:hidden;isolation:isolate;font-family:'Space Grotesk',sans-serif}
+#thar-flick .f-glow{position:absolute;inset:-16%;filter:blur(var(--f-glow-blur));z-index:-1;pointer-events:none}
+#thar-flick .f-glow img{position:absolute;width:100%;height:100%;object-fit:cover;opacity:0}
+#thar-flick .f-glow:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,transparent,#050505 80%)}
+#thar-flick .f-top,#thar-flick .f-bottom{position:absolute;z-index:50;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center}
+#thar-flick .f-top{top:4%;font-size:clamp(15px,2vw,25px);font-weight:500;letter-spacing:-.04em}
+#thar-flick .f-top span:last-child,#thar-flick .f-bottom{font:11px 'Space Mono',monospace;letter-spacing:.06em}
+#thar-flick .f-bottom{bottom:4%;color:var(--f-muted)}
+#thar-flick .f-deck{position:absolute;left:50%;top:50%;width:var(--f-card-width);aspect-ratio:3/4.1;transform:translate(-50%,-50%);transform-style:preserve-3d;cursor:grab}
+#thar-flick .f-card{position:absolute;inset:0;border-radius:var(--f-radius);overflow:hidden;background:#3d3026;box-shadow:0 24px 70px #000b;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform;touch-action:pan-y;user-select:none}
+#thar-flick .f-card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#thar-flick .f-card:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:1px solid #ffffff36}
+#thar-flick .f-dim{position:absolute;inset:0;background:#000;pointer-events:none}
+#thar-flick .f-card small{position:absolute;top:6%;left:7%;font:10px 'Space Mono',monospace;color:white;text-shadow:0 2px 9px #0009}
+#thar-flick .f-card h2{position:absolute;top:48%;left:0;right:0;margin:0;text-align:center;font-size:calc(var(--f-card-width)*.105);font-weight:500;color:white;letter-spacing:-.06em;text-shadow:0 3px 25px #0008;pointer-events:none}
+#thar-flick .f-card a{position:absolute;left:10%;right:10%;bottom:7%;min-height:44px;display:flex;justify-content:center;align-items:center;background:#121212db;border:1px solid #ffffff38;border-radius:40px;text-decoration:none;color:white;font:10px 'Space Mono',monospace;backdrop-filter:blur(12px)}
+#thar-flick .f-arrow{position:absolute;z-index:60;top:50%;transform:translateY(-50%);width:var(--f-arrow-size);height:var(--f-arrow-size);border:1px solid #ffffff45;border-radius:50%;background:#2e2e2ed9;color:white;font-size:23px;display:grid;place-items:center;cursor:pointer}
+#thar-flick .f-prev{left:4%}#thar-flick .f-next{right:4%}
+#thar-flick .f-arrow:hover{background:#80613a}
+@media(max-width:600px){:root{--f-arrow-size:40px}#thar-flick .f-prev{left:5px}#thar-flick .f-next{right:5px}#thar-flick .f-top span:last-child{display:none}#thar-flick .f-card small{font-size:8px}#thar-flick .f-card a{font-size:8px;min-height:36px}#thar-flick .f-bottom{font-size:9px}}
